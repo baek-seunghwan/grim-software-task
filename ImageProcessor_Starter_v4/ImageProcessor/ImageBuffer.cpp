@@ -23,15 +23,13 @@ ImageBuffer::ImageBuffer(int width, int height)
             std::to_string(width) + "x" + std::to_string(height) + ")");
     }
 
-    const std::size_t pixelCount =
-        static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
-
-    if (pixelCount > MAX_PIXEL_COUNT) {
+    if (static_cast<std::size_t>(width) > MAX_PIXEL_COUNT / static_cast<std::size_t>(height)) {
         throw std::invalid_argument(
             "ImageBuffer: image too large (max " +
             std::to_string(MAX_PIXEL_COUNT) + " pixels)");
     }
 
+    const auto pixelCount = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
     m_data.assign(pixelCount * CHANNELS, 0);
 }
 

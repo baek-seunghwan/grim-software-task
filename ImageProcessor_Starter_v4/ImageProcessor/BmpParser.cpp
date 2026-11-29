@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstring>
 #include <fstream>
+#include <limits>
 #include <vector>
 
 namespace ip {
@@ -78,6 +79,11 @@ ImageBuffer BmpParser::loadFromFile(const std::string& path) {
         throw BmpParseError("Failed to read BITMAPINFOHEADER from: " + path);
     }
 
+    const auto minPixelOffset = sizeof(BitmapFileHeader) + static_cast<std::uint64_t>(infoHeader.biSize);
+    if (infoHeader.biSize < sizeof(BitmapInfoHeader) || infoHeader.biPlanes != 1
+        || fileHeader.bfOffBits < minPixelOffset) {
+        throw BmpParseError("Invalid BMP header: " + path);
+    }
     if (infoHeader.biBitCount != SUPPORTED_BPP) {
         throw BmpParseError(
             "Unsupported bit depth: " + std::to_string(infoHeader.biBitCount) +
@@ -92,12 +98,12 @@ ImageBuffer BmpParser::loadFromFile(const std::string& path) {
     }
 
     const int width = infoHeader.biWidth;
+    if (infoHeader.biHeight == 0 || infoHeader.biHeight == std::numeric_limits<std::int32_t>::min()) {
+        throw BmpParseError("Invalid BMP height: " + std::to_string(infoHeader.biHeight));
+    }
     // 음수 height (top-down) 도 처리할 수 있도록 절댓값으로 변환.
     const bool isTopDown = (infoHeader.biHeight < 0);
     const int height = isTopDown ? -infoHeader.biHeight : infoHeader.biHeight;
-    if (height <= 0) {
-        throw BmpParseError("Invalid BMP height: " + std::to_string(infoHeader.biHeight));
-    }
 
     // ── 3. 픽셀 데이터로 이동 ──────────────────────────
     file.seekg(fileHeader.bfOffBits, std::ios::beg);
@@ -106,7 +112,13 @@ ImageBuffer BmpParser::loadFromFile(const std::string& path) {
     }
 
     // ── 4. 픽셀 데이터 읽기 ────────────────────────────
-    ImageBuffer image(width, height);
+    ImageBuffer image;
+    try {
+        image = ImageBuffer(width, height);
+    }
+    catch (const std::invalid_argument& error) {
+        throw BmpParseError(error.what());
+    }
     const int stride = paddedStride(width);
     std::vector<std::uint8_t> rowBuffer(stride);
 
@@ -169,6 +181,7 @@ void BmpParser::saveToFile(const std::string& path, const ImageBuffer& image) {
         file.write(reinterpret_cast<const char*>(rowBuffer.data()), stride);
     }
 
+    file.close();
     if (!file) {
         throw BmpParseError("Failed to write pixel data to: " + path);
     }

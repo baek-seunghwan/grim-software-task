@@ -3,13 +3,10 @@
 /**
  * @file CommandLineParser.h
  * @brief 커맨드라인 인자 파싱.
- *
- * 본 클래스는 기본 옵션(--input, --output, --filter)만 파싱한다.
- * 고급 옵션(--pipeline, --threads, --log 등)을 추가하려면
- * 본 클래스를 확장하거나 ProgramOptions 에 필드를 추가하라.
  */
 
 #include <string>
+#include <vector>
 
 namespace ip {
 
@@ -17,7 +14,8 @@ namespace ip {
 struct ProgramOptions {
     std::string inputPath;   ///< --input  / -i
     std::string outputPath;  ///< --output / -o
-    std::string filterName;  ///< --filter / -f
+    std::vector<std::string> filterSpecs; ///< 적용 순서로 정렬된 필터 명세
+    bool showHelp = false;
 };
 
 class CommandLineParser {

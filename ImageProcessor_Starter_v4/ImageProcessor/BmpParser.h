@@ -6,7 +6,7 @@
  *
  * 지원 포맷:
  *   - 24비트 컬러, 무압축 (BI_RGB)
- *   - bottom-up (양수 height)
+ *   - bottom-up 및 top-down 읽기, bottom-up 저장
  *   - 4-byte row alignment
  *
  * 외부 라이브러리 없이 STL만으로 구현한다.

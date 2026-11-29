@@ -1,0 +1,7 @@
+.vs/
+x64/
+Debug/
+Release/
+*.vcxproj.user
+/ImageProcessor_Starter_v4/Output/
+/ImageProcessor_Starter_v4/Resource/test_output.bmp
